@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: "Cleaned customer data, one row per customer. Money columns converted from '$' text to decimals. Address and coordinates removed as unneeded personal data."
+    columns:
+      - name: user_id
+        description: "Unique identifier for each customer. Primary key."
+        data_tests:
+          - unique
+          - not_null
+  
+      - name: credit_score
+        description: "Customer credit score, used for credit score bands."
+        data_tests:
+          - not_null
+
+      - name: current_age
+        description: "Customer age around 2019, the end of the transaction data. Used for age bands."
+        data_tests:
+          - not_null
