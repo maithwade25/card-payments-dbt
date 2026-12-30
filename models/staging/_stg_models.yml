@@ -19,3 +19,42 @@ models:
         description: "Customer age around 2019, the end of the transaction data. Used for age bands."
         data_tests:
           - not_null
+  
+  - name: stg_cards
+    description: "Cleaned card data, one row per card. Credit limit converted to decimal, dates converted from MM/YYYY text. Excluded: card_number and cvv (sensitive), card_on_dark_web (every card has the value 'No', so it carries no information)."
+    columns:
+      - name: card_id
+        description: "Unique identifier for each card. Primary key."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: "The customer who owns the card. Links to stg_users."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+      - name: card_type
+        description: "Card type, used as a breakdown for declines and spending."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Debit', 'Credit', 'Debit (Prepaid)']
+
+      - name: card_brand
+        description: "Card network that processes the card's payments (e.g., Visa, Mastercard). Used as a breakdown for decline rate and declined transaction value." 
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Mastercard', 'Visa', 'Amex', 'Discover']
+
+      - name: has_chip
+        description: "Whether the card has a chip. Converted from 'YES'/'NO' text to boolean; any other value becomes null, which the not_null test catches."
+        data_tests:
+          - not_null
