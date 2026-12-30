@@ -58,3 +58,57 @@ models:
         description: "Whether the card has a chip. Converted from 'YES'/'NO' text to boolean; any other value becomes null, which the not_null test catches."
         data_tests:
           - not_null
+
+  - name: stg_transactions
+    description: "Cleaned transaction data, one row per transaction attempt (successful and declined, 2010-01-01 to 2019-10-31). Amount converted from '$' text to decimal; negative amounts are refunds and are kept. Errors is null for successful transactions; multi-error values (comma-separated) are kept as is here and split in later model. Excluded: zip (stored as a number, so leading zeros are lost; not used) and _rescued_data (empty)."
+    columns:
+      - name: transaction_id
+        description: "Unique identifier for each transaction. Primary key."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: "The customer who made the transaction. Links to stg_users."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+      - name: card_id
+        description: "The card used for the transaction. Links to stg_cards."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cards')
+                field: card_id
+      
+      - name: transaction_at
+        description: "Date and time of the transaction attempt."
+        data_tests:
+          - not_null
+
+      - name: amount
+        description: "Transaction amount in USD. Negative amounts are refunds."
+        data_tests:
+          - not_null
+      
+      - name: payment_method
+        description: "Payment method used for the transaction."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Online Transaction', 'Chip Transaction', 'Swipe Transaction']
+
+      - name: mcc
+        description: "Merchant category code (MCC) for the merchant that processed the transaction."
+        data_tests:
+          - not_null
+
+      - name: errors
+        description: "Decline reason(s). Null for successful transactions. Multiple reasons are comma-separated (e.g., 'Bad PIN, Insufficient Balance')."
+      
