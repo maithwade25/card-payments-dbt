@@ -108,7 +108,24 @@ models:
         description: "Merchant category code (MCC) for the merchant that processed the transaction."
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_mcc_codes')
+                field: mcc
 
       - name: errors
         description: "Decline reason(s). Null for successful transactions. Multiple reasons are comma-separated (e.g., 'Bad PIN, Insufficient Balance')."
-      
+  
+  - name: stg_mcc_codes
+    description: "Merchant category lookup, one row per merchant category code (MCC), e.g., 5411 -> Grocery Stores. mcc cast from text to macth stg_transactions; no codes have leading zeros, so nothing is lost. Description renamed to merchant_catgeory. Reshaped from the source JSON during loading."
+    columns:
+      - name: mcc
+        description: "Merchant category code (MCC)."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: merchant_category
+        description: "Description of the merchant category code (MCC)."
+        data_tests:
+          - not_null
