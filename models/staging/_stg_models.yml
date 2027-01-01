@@ -129,3 +129,20 @@ models:
         description: "Description of the merchant category code (MCC)."
         data_tests:
           - not_null
+
+  - name: stg_fraud_labels
+    description: "Fraud labels, one row per labeled transaction. Covers about two-thirds of transactions. "
+    columns:
+      - name: transaction_id
+        description: "The transaction that was labeled as fraud or not. Links to stg_transactions."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_transactions')
+                field: transaction_id
+      - name: is_fraud
+        description: "Whether the transaction was labeled as fraud. Converted from 'Yes'/'No' text to boolean; any other value becomes null, which the not_null test catches."
+        data_tests:
+          - not_null
