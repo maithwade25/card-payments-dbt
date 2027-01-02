@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: dim_users
+    description: "One row per customer, with age and credit score bands for segment analysis. Built from stg_users. Bands are defined here once so every mart and dashboard uses the same definitions."
+    columns:
+      - name: user_id
+        description: "Unique identifier for each customer. Primary key."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: age_band
+        description: "Age group based on current age (as of about 2019): 18-29, 30-44, 45-59, 60+. Derived from stg_users.current_age."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['18-29', '30-44', '45-59', '60+']
+      
+      - name: credit_score_band
+        description: "Credit score group using standard industry ranges: Poor (below 580), Fair (580-669), Good (670-739), Very Good (740-799), Exceptional (800+). Derived from stg_users.credit_score."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Poor', 'Fair', 'Good', 'Very Good', 'Exceptional']
+
+  - name: dim_cards
+    description: "One row per card, with the attributes used for decline and spending breakdowns (brand, type) plus credit limit and chip status for further analysis. Derived from stg_cards."
+    columns:
+      - name: card_id
+        description: "Unique identifier for each card. Primary key."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_merchant_category
+    description: "One row per merchant category code (MCC), with its readable name. Derived from stg_mcc_codes."
+    columns:
+      - name: mcc
+        description: "Merchant category code (MCC). Primary key."
+        data_tests:
+          - unique
+          - not_null

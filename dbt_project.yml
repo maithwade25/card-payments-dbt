@@ -33,4 +33,6 @@ models:
   card_payments:
     staging:
       +materialized: view
+    dimensional:
+      +materialized: table
     
